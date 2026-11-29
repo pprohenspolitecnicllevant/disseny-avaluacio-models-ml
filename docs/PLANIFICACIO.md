@@ -12,6 +12,7 @@
 > amb AEMET (i amb la fuga d'informació) passa al NB 2.2; el test segellat és un 18%.
 > Actualitzat el 2026-11-11: la UT4 es fa amb pingüins (NB 4.1 i 4.2) i AEMET
 > (NB 4.3 i el nou NB 4.4, classes desbalancejades), amb pauses «Ara tu» llargues en grup.
+> Actualitzat el 2026-11-29: el NB 4.3 i el NB 4.4 es fusionen en un sol NB 4.3 d'una sessió de 3 h.
 > Actualitzat el 2026-11-03: la UT10 afegeix un pas breu de desar i recarregar el model.
 
 ## 1. Dades del mòdul
@@ -366,8 +367,7 @@ complementàries i les observacions, tal com són al full.
 
 - **NB 4.1.** Regressió logística sobre dues variables dels pingüins, amb la frontera de decisió dibuixada: probabilitat, llindar, coeficients i C.
 - **NB 4.2.** k-NN amb i sense escalat de variables, per veure'n l'efecte sobre el resultat, i escalat dins d'un pipeline perquè no se n'oblidi cap cas; elecció de k, cost de la predicció i duel amb la regressió logística.
-- **NB 4.3.** Taller de mètriques amb AEMET («demà plou»): calcular-les a mà des de la matriu de confusió i comparar amb scikit-learn; llindar segons el client i corba ROC.
-- **NB 4.4.** Cas de classes desbalancejades («demà plou fort»): un model trivial encerta el 97% i no serveix. Justificar per escrit quina mètrica cal.
+- **NB 4.3.** Taller de mètriques amb AEMET («demà plou»): calcular-les a mà des de la matriu de confusió i comparar amb scikit-learn; llindar segons el client i corba ROC. Cas de classes desbalancejades («demà plou fort»): un model trivial encerta el 97% i no serveix; `class_weight="balanced"` i justificació per escrit de la mètrica. Acaba amb el debat sobre quin error és pitjor.
 - Exercicis de consolidació autònoma (2 sessions).
 
 **Criteris d'avaluació**
@@ -385,7 +385,7 @@ complementàries i les observacions, tal com són al full.
 
 **Observacions**
 
-- Dades: pingüins al NB 4.1 i el NB 4.2; AEMET al NB 4.3 i el NB 4.4, amb `pluja_palma.csv` (2015-2023): «demà plou» (13,1% dels dies) i «demà plou fort», més de 10 mm (2,9%).
+- Dades: pingüins al NB 4.1 i el NB 4.2; AEMET al NB 4.3, amb `pluja_palma.csv` (2015-2023): «demà plou» (13,1% dels dies) i «demà plou fort», més de 10 mm (2,9%).
 - Format: una sessió per notebook, amb tres pauses «Ara tu» de 30-40 minuts en grup que acaben comparant resultats amb un altre grup.
 - El model `Dummy` de la UT1 desmunta l'accuracy amb classes desbalancejades.
 - Transversals: CS1 (debat en grup).

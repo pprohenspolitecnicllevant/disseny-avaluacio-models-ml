@@ -89,7 +89,7 @@ per validar**.
   de l'escalat al k-NN: amb la llargada del bec (mm) i la massa (g), passa d'un
   79,1% d'encerts a un 95,3%. **Amb AEMET no es veu**: amb `presMin` i `sol`, el
   k-NN fa un 88,9% sense escalar i un 89,0% escalat.
-- **NB 4.3 i NB 4.4: AEMET**, primer contacte de l'alumnat amb aquest fitxer. Fan
+- **NB 4.3: AEMET**, primer contacte de l'alumnat amb aquest fitxer. Fa
   servir `UT04-Classificacio_logistica_knn/aemet/pluja_palma.csv`, que genera
   `preparar_pluja_palma.py` a partir de `meteo_palma.csv`: sense 2024 i 2025 (el
   test segellat), sense els dies amb alguna mesura absent (3.277 dies) i amb la
