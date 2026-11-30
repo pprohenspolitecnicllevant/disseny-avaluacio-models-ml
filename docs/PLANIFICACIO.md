@@ -13,6 +13,8 @@
 > Actualitzat el 2026-11-11: la UT4 es fa amb pingüins (NB 4.1 i 4.2) i AEMET
 > (NB 4.3 i el nou NB 4.4, classes desbalancejades), amb pauses «Ara tu» llargues en grup.
 > Actualitzat el 2026-11-29: el NB 4.3 i el NB 4.4 es fusionen en un sol NB 4.3 d'una sessió de 3 h.
+> Actualitzat el 2026-11-30: la UT4 passa de 18 h a 15 h i les 3 h alliberades queden com a sessió
+> de reserva de la 1a avaluació.
 > Actualitzat el 2026-11-03: la UT10 afegeix un pas breu de desar i recarregar el model.
 
 ## 1. Dades del mòdul
@@ -107,9 +109,10 @@ Aplicables a totes les files:
 | 1 | Entorn de treball i primer model de principi a fi | 1a | 9 |
 | 2 | Regressió lineal i polinòmica | 1a | 18 |
 | 3 | Correlacions i preparació de variables | 1a | 15 |
-| 4 | Classificació: regressió logística i k-NN. Mètriques | 1a | 18 |
+| 4 | Classificació: regressió logística i k-NN. Mètriques | 1a | 15 |
 | 5 | Arbres de decisió i mètodes d'ensemble. Random Forests | 1a | 18 |
 | 6 | Màquines de suport vectorial (SVM) | 1a | 12 |
+| — | Sessió de reserva | 1a | 3 |
 | 7 | Validació creuada, ajust d'hiperparàmetres i robustesa | 2a | 18 |
 | 8 | Aprenentatge no supervisat: k-means i mixtures gaussianes | 2a | 15 |
 | 9 | Reducció de la dimensió i representació gràfica | 2a | 15 |
@@ -117,7 +120,10 @@ Aplicables a totes les files:
 | 11 | FEMPO | 3a | 55 |
 | | **Total** | | **220** |
 
-Lectives (UT1-UT10): 165 h. FEMPO: 55 h.
+Lectives: 165 h (162 h de les UT1-UT10 i 3 h de reserva). FEMPO: 55 h.
+
+La **sessió de reserva** no té contingut propi: absorbeix els retards de la 1a avaluació o
+serveix per reforçar la unitat que més ho necessiti abans de l'examen.
 
 ## 6. Fils que travessen tot el mòdul
 
@@ -353,7 +359,7 @@ complementàries i les observacions, tal com són al full.
 ---
 
 ### UT4 — Classificació: regressió logística i k-NN. Mètriques
-**Aval.** 1a · **Hores.** 18 · **Competència.** Entrenar i avaluar models de classificació: regressió logística i k-NN i les seves mètriques
+**Aval.** 1a · **Hores.** 15 · **Competència.** Entrenar i avaluar models de classificació: regressió logística i k-NN i les seves mètriques
 
 **Continguts**
 
@@ -386,7 +392,7 @@ complementàries i les observacions, tal com són al full.
 **Observacions**
 
 - Dades: pingüins al NB 4.1 i el NB 4.2; AEMET al NB 4.3, amb `pluja_palma.csv` (2015-2023): «demà plou» (13,1% dels dies) i «demà plou fort», més de 10 mm (2,9%).
-- Format: una sessió per notebook, amb tres pauses «Ara tu» de 30-40 minuts en grup que acaben comparant resultats amb un altre grup.
+- Format: una sessió per notebook, amb tres pauses «Ara tu» de 25-40 minuts en grup que acaben comparant resultats amb un altre grup. 3 notebooks i 2 sessions de consolidació: 15 h.
 - El model `Dummy` de la UT1 desmunta l'accuracy amb classes desbalancejades.
 - Transversals: CS1 (debat en grup).
 
