@@ -125,6 +125,16 @@ per validar**.
   el mateix que el refrany «si avui plou, demà també» (40,2% i 30,7%). La logística
   `balanced` fa 59,8% i 29,2%. Per al NB 5.2: l'arbre sense límit fa un 100% a
   l'entrenament i un 81,2% a la prova, per sota de la referència.
+- **Xifres que ja fixa el deck** (`UT5_arbres_random_forest.html`) per al NB 5.2 i el
+  NB 5.3, totes amb la pluja de Palma, la mateixa partició i l'AUC com a mètrica. NB 5.2:
+  l'AUC de validació de l'arbre puja fins a 0,70 a `max_depth` 5-6 i cau a 0,59 sense
+  límit (320 fulles, AUC d'entrenament 1,00); amb `min_samples_leaf=100`, 19 fulles i
+  0,74. NB 5.3: `RandomForestClassifier(n_estimators=300, min_samples_leaf=10,
+  random_state=42)` fa 0,78, contra 0,66 de mitjana per a cada arbre sol i 0,75 de la
+  logística. La corba de `n_estimators` s'aplana a partir de 100. La importància posa
+  `prec`, `presMin`, `sol` i `presMax` al davant, les mateixes quatre que la correlació
+  de Spearman (`prec` fa 0,29 amb Spearman i 0,21 amb Pearson). `HistGradientBoosting`
+  fa 0,74 sense ajustar i 0,76 amb `learning_rate=0.05, max_depth=3`.
 
 ### Secundari (UT3 i UT8) — Directori d'empreses amb activitat econòmica (IBESTAT)
 

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><title>Arbres de decisió i random forests</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #17233D; }
+
+  .slide { width: 13.333in; height: 7.5in; padding: 0.72in 0.8in; position: relative;
+           page-break-after: always; overflow: hidden; background: #FFFFFF;
+           display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  .dark { background: #0F1B33; color: #FFFFFF; }
+
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 54px; line-height: 1.12;
+       font-weight: 400; letter-spacing: -0.4px; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-size: 38px; line-height: 1.18;
+       font-weight: 400; margin-bottom: 26px; letter-spacing: -0.2px; }
+  .eyebrow { font-size: 14px; letter-spacing: 2.4px; text-transform: uppercase;
+             color: #1C7293; font-weight: 700; margin-bottom: 20px; }
+  .dark .eyebrow { color: #7FB3D5; }
+  p { font-size: 19px; line-height: 1.55; }
+  .lead { font-size: 22px; line-height: 1.5; }
+  .muted { color: #5C6B85; }
+  .dark .muted { color: #A8B8D0; }
+  b, strong { font-weight: 700; }
+  .amber { color: #C9700F; }
+  .dark .amber { color: #F2A24D; }
+
+  .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center;
+          padding-bottom: 0.25in; }
+  .byline { font-size: 17px; letter-spacing: 0.2px; color: #7C8AA0; }
+  .dark .byline { color: #A8B8D0; }
+  .byline b { font-weight: 700; color: #17233D; }
+  .dark .byline b { color: #FFFFFF; }
+  .num { position: absolute; right: 0.62in; bottom: 0.46in; font-size: 13px; color: #A8B4C6; }
+  .dark .num { color: #4E617F; }
+
+  .cards { display: flex; gap: 30px; }
+  .card { flex: 1; background: #F4F7FB; border-radius: 14px; padding: 30px 30px 32px; }
+  .card.hi { background: #EAF2F8; }
+  .card h3 { font-size: 21px; margin-bottom: 6px; font-weight: 700; }
+  .card .sub { font-size: 15px; color: #5C6B85; margin-bottom: 18px; }
+  .card p { font-size: 17px; line-height: 1.5; }
+  .card .tag { font-family: "Courier New", monospace; font-size: 15px; font-weight: 700;
+               color: #1C7293; margin-bottom: 10px; }
+  .card .q { font-size: 17px; line-height: 1.45; font-style: italic; color: #16506B;
+             border-top: 1px solid #D5E1EC; padding-top: 14px; margin-top: 16px; }
+  .card .data { font-size: 14px; color: #7C8AA0; margin-top: 12px; }
+
+  .formula { font-family: "Courier New", monospace; background: #0F1B33; color: #E8EFF8;
+             border-radius: 14px; padding: 30px 34px; font-size: 27px; line-height: 1.5;
+             letter-spacing: -0.3px; }
+  .formula .q { color: #F2A24D; font-weight: 700; }
+  .formula .c { color: #7FB3D5; }
+  .formula.small { font-size: 21px; padding: 24px 30px; }
+
+  .steps { display: flex; gap: 22px; }
+  .step { flex: 1; background: #F4F7FB; border-radius: 14px; padding: 26px 26px 28px; }
+  .step .k { font-family: "Courier New", monospace; font-size: 22px; font-weight: 700;
+             color: #0F1B33; margin-bottom: 6px; }
+  .step .u { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase;
+             color: #7C8AA0; font-weight: 700; margin-bottom: 12px; }
+  .step p { font-size: 16px; line-height: 1.5; }
+
+  .two { display: flex; gap: 40px; align-items: center; }
+  .two > div { flex: 1; }
+  .colhead { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .colwho { font-size: 15px; color: #5C6B85; margin-bottom: 16px; }
+  .chip { display: inline-block; font-family: "Courier New", monospace; font-size: 16px;
+          background: #EAF2F8; color: #16506B; border-radius: 6px;
+          padding: 5px 11px; margin: 0 7px 8px 0; }
+  .chip.h { background: #FBEEDD; color: #A65E0D; }
+  .arrow { font-size: 22px; color: #7C8AA0; margin: 0 10px 8px 2px; display: inline-block; }
+
+  ol.keys { list-style: none; counter-reset: k; }
+  ol.keys li { counter-increment: k; font-size: 22px; line-height: 1.45;
+               padding-left: 54px; position: relative; margin-bottom: 22px; }
+  ol.keys li::before { content: counter(k); position: absolute; left: 0; top: -2px;
+    width: 36px; height: 36px; border-radius: 50%; background: #1C7293; color: #fff;
+    font-size: 17px; font-weight: 700; display: flex; align-items: center;
+    justify-content: center; font-family: "Helvetica Neue", Arial, sans-serif; }
+  .chartbox { background: #F7F9FC; border-radius: 14px; padding: 18px 22px 10px; }
+
+  table.cmp { border-collapse: collapse; width: 100%; font-size: 18px; }
+  table.cmp th { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase;
+                 color: #7C8AA0; font-weight: 700; text-align: left; padding: 0 20px 12px 0; }
+  table.cmp td { padding: 16px 20px 16px 0; border-top: 1px solid #E4EAF2; vertical-align: top;
+                 line-height: 1.4; }
+  table.cmp td.name { font-weight: 700; white-space: nowrap; }
+  table.cmp .mono { font-family: "Courier New", monospace; font-size: 16px; color: #16506B; }
+
+  .panels { display: flex; gap: 22px; }
+  .panel { flex: 1; background: #F7F9FC; border-radius: 14px; padding: 16px 16px 14px; }
+  .panel .ph { display: flex; justify-content: space-between; align-items: baseline;
+               margin-bottom: 6px; }
+  .panel .ph b { font-size: 18px; }
+  .panel .ph span { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase;
+                    font-weight: 700; color: #7C8AA0; }
+  .panel.bad .ph span { color: #C9700F; }
+  .panel .err { font-size: 15px; color: #5C6B85; margin-top: 6px; line-height: 1.5; }
+  .panel .err b { color: #17233D; }
+  .panel.bad .err b.v { color: #C9700F; }
+
+
+  table.cm { border-collapse: separate; border-spacing: 8px; }
+  table.cm th { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: #7C8AA0;
+                font-weight: 700; padding: 0 4px 2px; text-align: center; }
+  table.cm th.r { text-align: right; padding-right: 10px; }
+  table.cm td { width: 2.15in; height: 1.02in; border-radius: 12px; text-align: center; }
+  table.cm td b { display: block; font-family: Georgia, serif; font-size: 38px; font-weight: 400; }
+  table.cm td span { font-size: 14px; }
+  table.cm td.ok { background: #EAF2F8; color: #16506B; }
+  table.cm td.ko { background: #FBEEDD; color: #A65E0D; }
+  table.cm.sm td { width: 1.7in; height: 0.82in; }
+  table.cm.sm td b { font-size: 30px; }
+  table.cm.m3 td { width: 1.35in; height: 0.86in; }
+  table.cm.m3 td b { font-size: 32px; }
+  table.cm.m3 th { font-size: 12px; letter-spacing: 0.8px; }
+  table.cm td.zero { background: #F7F9FC; color: #A8B4C6; }
+
+  .big { display: flex; gap: 26px; margin-bottom: 22px; }
+  .big > div { flex: 1; background: #F4F7FB; border-radius: 14px; padding: 18px 22px; }
+  .big .v { font-family: Georgia, serif; font-size: 44px; line-height: 1.1; }
+  .big .l { font-size: 15px; color: #5C6B85; margin-top: 4px; }
+  .big .hi .v { color: #1C7293; }
+
+  .bar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .bar-row .bl { flex: 0 0 64px; font-family: Georgia, serif; font-size: 24px; text-align: right; }
+  .bar-row .bt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .bar-row .b { height: 24px; border-radius: 4px; position: relative; min-width: 4px; }
+  .bar-row .b span { position: absolute; left: calc(100% + 8px); top: 2px; font-size: 15px;
+                     font-weight: 700; white-space: nowrap; }
+  .bar-row .b.p { background: #1C7293; } .bar-row .b.p span { color: #1C7293; }
+  .bar-row .b.r { background: #E39A45; } .bar-row .b.r span { color: #A65E0D; }
+  .key { font-size: 15px; color: #5C6B85; margin: 0 0 16px 78px; }
+  .key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px;
+           vertical-align: -2px; margin: 0 6px 0 0; }
+
+  .quote { font-family: Georgia, serif; font-size: 30px; line-height: 1.35; background: #0F1B33;
+           color: #fff; border-radius: 14px; padding: 26px 34px; }
+  .quote .amber { color: #F2A24D; }
+
+  .rule { font-family: Georgia, serif; font-size: 27px; line-height: 1.35; background: #0F1B33;
+          color: #fff; border-radius: 14px; padding: 22px 30px; }
+  .rule .amber { color: #F2A24D; }
+  .step .ar { font-size: 15px; color: #7C8AA0; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide dark">
+  <div class="grow">
+    <div class="eyebrow">MP 5134 &middot; UT5</div>
+    <h1>Arbres de decisió<br><span class="amber">i random forests</span></h1>
+    <p class="lead muted" style="margin-top:26px; max-width:9.6in">
+      Abans d'obrir els notebooks: un model que decideix fent preguntes, com ho faria una persona,
+      què passa quan en fa massa, i per què cent arbres decideixen millor que un.</p>
+  </div>
+  <div class="byline"><b>Pere Prohens</b> &middot; Politècnic Llevant &middot; Curs 2026-27</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">On som</div>
+  <h2>Dos classificadors coneguts, i un de nou que es pot llegir</h2>
+  <div class="body">
+  <div class="two" style="align-items:flex-start">
+    <div>
+      <div class="colhead">Regressió logística i k-NN</div>
+      <div class="colwho">UT4 &middot; Una recta i una votació de veïns</div>
+      <p>Tots dos encerten, però cap dels dos no es pot aplicar amb un paper i un regle. Per
+        saber què decidirà el model, cal un ordinador.</p>
+      <p class="muted" style="margin-top:14px">La recepta, <b>stratify</b>, la referència, la
+        matriu de confusió, el recall i l'AUC: tot continua valent.</p>
+    </div>
+    <div>
+      <div class="colhead">Arbres i boscos</div>
+      <div class="colwho">UT5 &middot; 3 notebooks</div>
+      <p>Un arbre decideix amb <b>preguntes successives</b>: «l'aleta fa més de 206 mm?».
+        Es pot dibuixar i llegir en veu alta. I un bosc n'ajunta centenars.</p>
+      <p style="margin-top:16px">
+        <span class="chip">Quina espècie és?</span><span class="chip">És un Chinstrap?</span><br>
+        <span class="chip h">Plourà demà?</span></p>
+      <p class="muted" style="font-size:16px; margin-top:4px">Pingüins al NB 5.1 &middot;
+        pluja de Palma als NB 5.1, 5.2 i 5.3</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">1 &middot; L'arbre &middot; NB 5.1</div>
+  <h2>Un model que es pot llegir en veu alta</h2>
+  <div class="body">
+  <div class="two" style="gap:44px">
+    <div style="flex:0 0 6.5in"><div class="chartbox"><svg viewBox="0 0 600 330" width="100%" role="img" aria-label="Arbre de decisió de dues preguntes per a les tres espècies de pingüins"><line x1="300" y1="66" x2="150" y2="124" stroke="#B9C4D4" stroke-width="1.5"/><text x="211" y="95" text-anchor="middle" font-size="13" fill="#7C8AA0">sí</text><line x1="300" y1="66" x2="450" y2="124" stroke="#B9C4D4" stroke-width="1.5"/><text x="389" y="95" text-anchor="middle" font-size="13" fill="#7C8AA0">no</text><line x1="150" y1="176" x2="75" y2="244" stroke="#B9C4D4" stroke-width="1.5"/><text x="98" y="210" text-anchor="middle" font-size="13" fill="#7C8AA0">sí</text><line x1="150" y1="176" x2="225" y2="244" stroke="#B9C4D4" stroke-width="1.5"/><text x="202" y="210" text-anchor="middle" font-size="13" fill="#7C8AA0">no</text><line x1="450" y1="176" x2="375" y2="244" stroke="#B9C4D4" stroke-width="1.5"/><text x="398" y="210" text-anchor="middle" font-size="13" fill="#7C8AA0">sí</text><line x1="450" y1="176" x2="525" y2="244" stroke="#B9C4D4" stroke-width="1.5"/><text x="502" y="210" text-anchor="middle" font-size="13" fill="#7C8AA0">no</text><rect x="202.0" y="14" width="196" height="52" rx="9" fill="#FFFFFF" stroke="#B9C4D4" stroke-width="1.4"/><text x="300" y="36" text-anchor="middle" font-size="13.5" font-weight="700" font-family="Courier New, monospace" fill="#17233D">flipper_length_mm ≤ 206,5</text><text x="300" y="55" text-anchor="middle" font-size="12.5" fill="#5C6B85">256 pingüins · [113, 51, 92]</text><rect x="52.0" y="124" width="196" height="52" rx="9" fill="#FFFFFF" stroke="#B9C4D4" stroke-width="1.4"/><text x="150" y="146" text-anchor="middle" font-size="13.5" font-weight="700" font-family="Courier New, monospace" fill="#17233D">bill_length_mm ≤ 43,35</text><text x="150" y="165" text-anchor="middle" font-size="12.5" fill="#5C6B85">158 · [111, 46, 1]</text><rect x="352.0" y="124" width="196" height="52" rx="9" fill="#FFFFFF" stroke="#B9C4D4" stroke-width="1.4"/><text x="450" y="146" text-anchor="middle" font-size="13.5" font-weight="700" font-family="Courier New, monospace" fill="#17233D">bill_depth_mm ≤ 17,55</text><text x="450" y="165" text-anchor="middle" font-size="12.5" fill="#5C6B85">98 · [2, 5, 91]</text><rect x="9.0" y="244" width="132" height="52" rx="9" fill="#EAF2F8" stroke="#1C7293" stroke-width="1.4"/><text x="75" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#1C7293">Adelie</text><text x="75" y="285" text-anchor="middle" font-size="12.5" fill="#5C6B85">111 · [107, 4, 0]</text><rect x="159.0" y="244" width="132" height="52" rx="9" fill="#FBEEDD" stroke="#C9700F" stroke-width="1.4"/><text x="225" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#C9700F">Chinstrap</text><text x="225" y="285" text-anchor="middle" font-size="12.5" fill="#5C6B85">47 · [4, 42, 1]</text><rect x="309.0" y="244" width="132" height="52" rx="9" fill="#EEF1F5" stroke="#5C6B85" stroke-width="1.4"/><text x="375" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#5C6B85">Gentoo</text><text x="375" y="285" text-anchor="middle" font-size="12.5" fill="#5C6B85">91 · [0, 0, 91]</text><rect x="459.0" y="244" width="132" height="52" rx="9" fill="#FBEEDD" stroke="#C9700F" stroke-width="1.4"/><text x="525" y="266" text-anchor="middle" font-size="16" font-weight="700" fill="#C9700F">Chinstrap</text><text x="525" y="285" text-anchor="middle" font-size="12.5" fill="#5C6B85">7 · [2, 5, 0]</text></svg></div></div>
+    <div>
+      <div class="big" style="margin-bottom:18px">
+        <div class="hi"><div class="v">98,8%</div><div class="l">encerts de l'arbre</div></div>
+        <div><div class="v">44,2%</div><div class="l">referència</div></div>
+      </div>
+      <p style="font-size:18px">«Mesura l'aleta. Si fa 206,5&nbsp;mm o menys, mira la llargada del bec:
+        fins a 43,35&nbsp;mm, és un Adelie; si no, un Chinstrap.» I així amb l'altra branca.</p>
+      <p style="font-size:18px; margin-top:12px">Dues preguntes, quatre fulles. <b>La massa no surt
+        enlloc</b>: l'equip ni tan sols ha de pesar el pingüí.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">1 &middot; Dins de cada caixa &middot; NB 5.1</div>
+  <h2>Què diu cada caixa, i com tria l'arbre les preguntes</h2>
+  <div class="body">
+  <div class="two" style="align-items:flex-start; gap:56px">
+    <div style="flex:0 0 6.2in">
+      <table class="cmp">
+        <tr><th>Línia</th><th>Què vol dir</th></tr>
+        <tr><td class="mono" style="white-space:nowrap">flipper_length_mm &lt;= 206.5</td><td>La pregunta. Si és que sí, cap a l'esquerra (<i>True</i>)</td></tr>
+        <tr><td class="mono">samples = 158</td><td>Pingüins d'entrenament que arriben a la caixa</td></tr>
+        <tr><td class="mono">value = [111, 46, 1]</td><td>Quants n'hi ha de cada classe</td></tr>
+        <tr><td class="mono">class = Adelie</td><td>La majoria: el que respondria l'arbre si s'aturés aquí</td></tr>
+      </table>
+    </div>
+    <div>
+      <p><b>Com tria la pregunta?</b> Les prova totes, cada variable i cada tall, i es queda amb la
+        que deixa les dues caixes <b>menys barrejades</b>. Després, el mateix dins de cada caixa.</p>
+      <p style="margin-top:16px"><b>I la probabilitat?</b> És la proporció de la fulla. Un pingüí que
+        cau a la fulla <span class="chip" style="margin:0">[4, 42, 1]</span> és Chinstrap amb un
+        <b>89%</b>, 42 de 47. Quatre fulles, quatre respostes possibles.</p>
+      <p class="muted" style="margin-top:16px; font-size:16px">La mesura de barreja es diu impuresa de
+        Gini. No cal saber-ne la fórmula.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">1 &middot; La frontera &middot; NB 5.1</div>
+  <h2>Fronteres en escala: l'arbre tanca la cantonada</h2>
+  <div class="body">
+  <div class="two" style="gap:50px">
+    <div style="flex:0 0 6.1in"><div class="chartbox"><svg viewBox="0 0 560 330" width="100%" role="img" aria-label="Frontera de l'arbre i de la regressió logística per trobar els Chinstrap"><rect x="288.2" y="34" width="257.8" height="158.2" fill="#C9700F" fill-opacity="0.13" stroke="#C9700F" stroke-width="2"/><line x1="58" y1="258.0" x2="546" y2="258.0" stroke="#DDE4EE"/><text x="50" y="262.0" text-anchor="end" font-size="13" fill="#7C8AA0">14</text><line x1="58" y1="202.0" x2="546" y2="202.0" stroke="#DDE4EE"/><text x="50" y="206.0" text-anchor="end" font-size="13" fill="#7C8AA0">16</text><line x1="58" y1="146.0" x2="546" y2="146.0" stroke="#DDE4EE"/><text x="50" y="150.0" text-anchor="end" font-size="13" fill="#7C8AA0">18</text><line x1="58" y1="90.0" x2="546" y2="90.0" stroke="#DDE4EE"/><text x="50" y="94.0" text-anchor="end" font-size="13" fill="#7C8AA0">20</text><line x1="58" y1="34.0" x2="546" y2="34.0" stroke="#DDE4EE"/><text x="50" y="38.0" text-anchor="end" font-size="13" fill="#7C8AA0">22</text><line x1="58" y1="286" x2="546" y2="286" stroke="#B9C4D4" stroke-width="1.5"/><text x="123.1" y="304" text-anchor="middle" font-size="13" fill="#7C8AA0">35</text><text x="204.4" y="304" text-anchor="middle" font-size="13" fill="#7C8AA0">40</text><text x="285.7" y="304" text-anchor="middle" font-size="13" fill="#7C8AA0">45</text><text x="367.1" y="304" text-anchor="middle" font-size="13" fill="#7C8AA0">50</text><text x="448.4" y="304" text-anchor="middle" font-size="13" fill="#7C8AA0">55</text><text x="529.7" y="304" text-anchor="middle" font-size="13" fill="#7C8AA0">60</text><text x="302.0" y="326" text-anchor="middle" font-size="13" fill="#5C6B85">Llargada del bec (mm)</text><text x="14" y="160.0" text-anchor="middle" font-size="13" fill="#5C6B85" transform="rotate(-90 14 160.0)">Alçada del bec (mm)</text><clipPath id="cl"><rect x="58" y="34" width="488" height="252"/></clipPath><line clip-path="url(#cl)" x1="58.0" y1="-76.9" x2="546.0" y2="316.8" stroke="#17233D" stroke-width="1.6" stroke-dasharray="7 5"/><polygon points="245.1,177.4 240.5,185.7 249.7,185.7" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="139.3" cy="171.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="276.0" cy="165.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="176.7" cy="112.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="116.6" cy="59.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="197.9" cy="168.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="437.0" cy="210.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="152.3" cy="132.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="315.0" cy="249.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="370.3" cy="249.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="375.2,96.2 370.6,104.5 379.8,104.5" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="261.3" cy="252.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="123.1" cy="148.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="106.8" cy="171.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="365.4" cy="199.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="497.2,146.6 492.6,154.9 501.8,154.9" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><polygon points="313.4,143.8 308.8,152.1 318.0,152.1" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="375.2" cy="204.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="375.2" cy="224.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="246.7" cy="266.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="358.9" cy="196.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="186.5" cy="123.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="227.2" cy="129.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="370.3,121.4 365.7,129.7 374.9,129.7" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="463.0" cy="174.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="261.3,138.2 256.7,146.5 265.9,146.5" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="167.0" cy="126.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="248.3" cy="266.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="145.8" cy="171.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="236.9" cy="84.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="461.4,90.6 456.8,98.9 466.0,98.9" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="401.2" cy="174.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="347.5" cy="196.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="175.1" cy="90.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="170.2" cy="129.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="149.1" cy="151.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="355.7" cy="210.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="108.4" cy="143.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="207.7" cy="174.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="362.2,124.2 357.6,132.5 366.8,132.5" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="232.1" cy="238.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="385.0" cy="193.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="251.6" cy="157.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="206.0" cy="120.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="197.9" cy="154.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="137.7" cy="112.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="113.3" cy="134.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="168.6" cy="90.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="399.6,138.2 395.0,146.5 404.2,146.5" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="134.5" cy="176.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="196.3" cy="162.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="305.3" cy="244.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="241.8" cy="56.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="191.4" cy="59.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="134.5" cy="146.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="306.9" cy="207.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="293.9" cy="244.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="222.3" cy="160.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="350.8,99.0 346.2,107.3 355.4,107.3" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="352.4" cy="230.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="245.1,160.6 240.5,168.9 249.7,168.9" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="298.7" cy="120.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="284.1" cy="263.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="292.2,121.4 287.6,129.7 296.8,129.7" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><polygon points="367.1,99.0 362.5,107.3 371.7,107.3" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="269.5" cy="269.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="357.3" cy="207.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="165.4" cy="115.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="310.1" cy="246.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="180.0" cy="148.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="378.5,93.4 373.9,101.7 383.1,101.7" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="402.9" cy="171.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="236.9" cy="104.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="173.5" cy="174.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="293.9" cy="266.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="295.5" cy="81.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="380.1,127.0 375.5,135.3 384.7,135.3" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="303.6" cy="280.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="266.2" cy="260.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="326.4,174.6 321.8,182.9 331.0,182.9" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><circle cx="358.9" cy="199.2" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="254.8" cy="112.4" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="160.5" cy="151.6" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="321.5" cy="216.0" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><circle cx="315.0" cy="218.8" r="3.6" fill="#1C7293" fill-opacity="0.55" stroke="#fff" stroke-width="0.6"/><polygon points="399.6,65.4 395.0,73.7 404.2,73.7" fill="#C9700F" fill-opacity="0.8" stroke="#fff" stroke-width="0.6"/><text x="538" y="52" text-anchor="end" font-size="13" font-weight="700" fill="#C9700F">arbre: Chinstrap</text><text x="67.8" y="272.0" font-size="13" fill="#17233D">- - recta de la logística</text></svg></div></div>
+    <div>
+      <p>Busquem els Chinstrap amb les dues mesures del bec, com al NB 4.1. Viuen a la cantonada
+        del bec llarg i alt, i <b>una recta no pot tancar una cantonada</b>.</p>
+      <p style="margin-top:14px">Cada pregunta de l'arbre mira una sola variable i talla amb una línia
+        paral·lela a un eix. Dues preguntes fan un rectangle.</p>
+      <table class="cmp" style="margin-top:16px; font-size:17px">
+        <tr><th>Model</th><th>Encerts</th></tr>
+        <tr><td class="name">Arbre, dues preguntes</td><td class="name" style="color:#1C7293">90,7%</td></tr>
+        <tr><td class="name">Regressió logística</td><td>86,0%</td></tr>
+        <tr><td class="name">Referència</td><td>80,2%</td></tr>
+      </table>
+      <p style="margin-top:14px; font-size:17px">I com que mira una variable cada vegada, les unitats no
+        importen: <b>un arbre no s'ha d'escalar</b>.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="eyebrow">1 &middot; La pluja de Palma &middot; NB 5.1</div>
+  <h2>L'arbre de la pluja ha après el refrany de tota la vida</h2>
+  <div class="body">
+  <div class="rule">«Demà plourà si avui ha plogut <span class="amber">i la pressió no ha estat alta</span>.»</div>
+  <table class="cmp" style="margin-top:26px">
+    <tr><th>Model</th><th>Avisos</th><th>Recall</th><th>Precisió</th><th>S'explica?</th></tr>
+    <tr><td class="name">Arbre <span class="mono">balanced</span>, dues preguntes</td><td>134</td><td class="name">40,2%</td><td>32,1%</td><td>En una frase</td></tr>
+    <tr><td class="name">Refrany: «si avui plou, demà també»</td><td>140</td><td class="name">40,2%</td><td>30,7%</td><td>És el refrany</td></tr>
+    <tr><td class="name">Regressió logística <span class="mono">balanced</span></td><td>219</td><td class="name" style="color:#1C7293">59,8%</td><td>29,2%</td><td>No</td></tr>
+  </table>
+  <p style="margin-top:20px">Sense <b>balanced</b>, l'arbre no diu mai «plou». Amb <b>balanced</b>, fa
+    gairebé el mateix que el refrany, i ho sabem <b>perquè el podem llegir</b>. La logística troba més
+    pluges, però ningú no pot explicar per què avisa.</p>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow">2 &middot; La profunditat &middot; NB 5.2</div>
+  <h2>Preguntar fins al final és aprendre-s'ho de memòria</h2>
+  <div class="body">
+  <div class="two" style="gap:50px">
+    <div style="flex:0 0 6.1in"><div class="chartbox"><svg viewBox="0 0 560 320" width="100%" role="img" aria-label="AUC d'entrenament i de validació segons la profunditat de l'arbre"><line x1="58" y1="276.0" x2="546" y2="276.0" stroke="#DDE4EE"/><text x="50" y="280.0" text-anchor="end" font-size="13" fill="#7C8AA0">0,50</text><line x1="58" y1="224.8" x2="546" y2="224.8" stroke="#DDE4EE"/><text x="50" y="228.8" text-anchor="end" font-size="13" fill="#7C8AA0">0,60</text><line x1="58" y1="173.6" x2="546" y2="173.6" stroke="#DDE4EE"/><text x="50" y="177.6" text-anchor="end" font-size="13" fill="#7C8AA0">0,70</text><line x1="58" y1="122.4" x2="546" y2="122.4" stroke="#DDE4EE"/><text x="50" y="126.4" text-anchor="end" font-size="13" fill="#7C8AA0">0,80</text><line x1="58" y1="71.2" x2="546" y2="71.2" stroke="#DDE4EE"/><text x="50" y="75.2" text-anchor="end" font-size="13" fill="#7C8AA0">0,90</text><line x1="58" y1="20.0" x2="546" y2="20.0" stroke="#DDE4EE"/><text x="50" y="24.0" text-anchor="end" font-size="13" fill="#7C8AA0">1,00</text><line x1="58" y1="276" x2="546" y2="276" stroke="#B9C4D4" stroke-width="1.5"/><text x="72.0" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">1</text><text x="133.3" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">3</text><text x="194.7" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">5</text><text x="256.0" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">7</text><text x="317.3" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">9</text><text x="378.7" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">11</text><text x="440.0" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">13</text><text x="501.3" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">15</text><text x="532.0" y="294" text-anchor="middle" font-size="13" fill="#7C8AA0">∞</text><text x="302.0" y="316" text-anchor="middle" font-size="13" fill="#5C6B85">Profunditat màxima (∞: sense límit)</text><text x="14" y="148.0" text-anchor="middle" font-size="13" fill="#5C6B85" transform="rotate(-90 14 148.0)">AUC</text><polyline points="72.0,199.9 102.7,172.1 133.3,147.8 164.0,135.0 194.7,119.3 225.3,104.6 256.0,86.8 286.7,72.0 317.3,56.8 348.0,45.0 378.7,35.2 409.3,28.3 440.0,24.6 470.7,22.0 501.3,20.9 532.0,20.0" fill="none" stroke="#9AA8BC" stroke-width="2.6" stroke-dasharray="6 4"/><circle cx="72.0" cy="199.9" r="3.2" fill="#9AA8BC"/><circle cx="102.7" cy="172.1" r="3.2" fill="#9AA8BC"/><circle cx="133.3" cy="147.8" r="3.2" fill="#9AA8BC"/><circle cx="164.0" cy="135.0" r="3.2" fill="#9AA8BC"/><circle cx="194.7" cy="119.3" r="3.2" fill="#9AA8BC"/><circle cx="225.3" cy="104.6" r="3.2" fill="#9AA8BC"/><circle cx="256.0" cy="86.8" r="3.2" fill="#9AA8BC"/><circle cx="286.7" cy="72.0" r="3.2" fill="#9AA8BC"/><circle cx="317.3" cy="56.8" r="3.2" fill="#9AA8BC"/><circle cx="348.0" cy="45.0" r="3.2" fill="#9AA8BC"/><circle cx="378.7" cy="35.2" r="3.2" fill="#9AA8BC"/><circle cx="409.3" cy="28.3" r="3.2" fill="#9AA8BC"/><circle cx="440.0" cy="24.6" r="3.2" fill="#9AA8BC"/><circle cx="470.7" cy="22.0" r="3.2" fill="#9AA8BC"/><circle cx="501.3" cy="20.9" r="3.2" fill="#9AA8BC"/><circle cx="532.0" cy="20.0" r="3.2" fill="#9AA8BC"/><polyline points="72.0,227.2 102.7,210.2 133.3,179.1 164.0,184.8 194.7,173.2 225.3,173.0 256.0,201.2 286.7,218.5 317.3,220.8 348.0,220.4 378.7,225.5 409.3,231.3 440.0,230.7 470.7,229.0 501.3,233.8 532.0,229.8" fill="none" stroke="#1C7293" stroke-width="2.6"/><circle cx="72.0" cy="227.2" r="3.2" fill="#1C7293"/><circle cx="102.7" cy="210.2" r="3.2" fill="#1C7293"/><circle cx="133.3" cy="179.1" r="3.2" fill="#1C7293"/><circle cx="164.0" cy="184.8" r="3.2" fill="#1C7293"/><circle cx="194.7" cy="173.2" r="3.2" fill="#1C7293"/><circle cx="225.3" cy="173.0" r="3.2" fill="#1C7293"/><circle cx="256.0" cy="201.2" r="3.2" fill="#1C7293"/><circle cx="286.7" cy="218.5" r="3.2" fill="#1C7293"/><circle cx="317.3" cy="220.8" r="3.2" fill="#1C7293"/><circle cx="348.0" cy="220.4" r="3.2" fill="#1C7293"/><circle cx="378.7" cy="225.5" r="3.2" fill="#1C7293"/><circle cx="409.3" cy="231.3" r="3.2" fill="#1C7293"/><circle cx="440.0" cy="230.7" r="3.2" fill="#1C7293"/><circle cx="470.7" cy="229.0" r="3.2" fill="#1C7293"/><circle cx="501.3" cy="233.8" r="3.2" fill="#1C7293"/><circle cx="532.0" cy="229.8" r="3.2" fill="#1C7293"/><text x="225.3" y="195.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1C7293">validació</text><text x="164.0" y="71.2" text-anchor="middle" font-size="13" font-weight="700" fill="#5C6B85">entrenament</text></svg></div></div>
+    <div>
+      <p>Sense límit, l'arbre de la pluja fa <b>320 fulles</b> i encerta el <b>100%</b> dels dies
+        d'entrenament. Amb els dies apartats per validar, l'AUC cau a <b>0,59</b> i els encerts,
+        al <b>81,2%</b>: per sota del 87,0% de la referència.</p>
+      <p style="margin-top:14px">Quan les dues corbes se separen, el model ha après l'entrenament
+        de memòria. És el polinomi de grau alt del NB 2.3 i la k=1 del NB 4.2: <b>sobreajust</b>.</p>
+      <p class="muted" style="margin-top:14px; font-size:16px">Mesurem amb l'AUC del NB 4.3: amb la
+        pluja, el percentatge d'encerts no diu res.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">2 &middot; Frenar l'arbre &middot; NB 5.2</div>
+  <h2>Ni tan curt que no aprengui, ni tan llarg que memoritzi</h2>
+  <div class="body">
+  <div class="cards">
+    <div class="card"><div class="tag">max_depth=2</div><h3>Massa curt</h3>
+      <div class="sub">4 fulles &middot; AUC entrenament 0,70 &middot; validació 0,63</div>
+      <p>Amb dues preguntes no hi cap res més que el refrany. No aprèn prou, ni tan sols amb
+        els dies d'entrenament.</p></div>
+    <div class="card hi"><div class="tag">max_depth=6</div><h3>Entremig</h3>
+      <div class="sub">42 fulles &middot; AUC entrenament 0,83 &middot; validació 0,70</div>
+      <p>Prou preguntes per trobar combinacions útils, i prou poques perquè cada fulla tingui
+        molts dies darrere.</p></div>
+    <div class="card"><div class="tag">max_depth=None</div><h3>Memoritza</h3>
+      <div class="sub">320 fulles &middot; AUC entrenament 1,00 &middot; validació 0,59</div>
+      <p>Pregunta fins que cada fulla és pura, encara que hi quedi un sol dia. Molt bo amb el
+        que ja ha vist.</p></div>
+  </div>
+  <p style="margin-top:24px">L'altre fre és <span class="chip" style="margin:0">min_samples_leaf</span>:
+    cap fulla amb menys dies que els que diguem. Amb 100 dies per fulla, l'arbre fa 19 fulles i
+    una AUC de validació de <b>0,74</b>, la millor de tots els arbres.</p>
+  <p class="muted" style="margin-top:10px">A la UT7 aprendrem a triar aquests valors amb mètode.</p>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow">3 &middot; Random forest &middot; NB 5.3</div>
+  <h2>Un bosc: molts arbres, cadascun una mica diferent</h2>
+  <div class="body">
+  <div class="steps">
+    <div class="step"><div class="u">1 &middot; Sortejar dies</div><div class="k">bootstrap</div>
+      <p>Cada arbre s'entrena amb una mostra dels dies, triada a l'atzar i amb repetició.</p></div>
+    <div class="step"><div class="u">2 &middot; Sortejar variables</div><div class="k">max_features</div>
+      <p>A cada pregunta, l'arbre només pot triar entre algunes de les variables.</p></div>
+    <div class="step"><div class="u">3 &middot; Créixer</div><div class="k">n_estimators</div>
+      <p>Es fan créixer centenars d'arbres així, i tots surten diferents.</p></div>
+    <div class="step"><div class="u">4 &middot; Votar</div><div class="k">predict_proba</div>
+      <p>La probabilitat del bosc és la mitjana de la de tots els arbres.</p></div>
+  </div>
+  <p style="margin-top:30px">L'atzar és el truc. Si tots els arbres fossin iguals, s'equivocarien tots
+    alhora. Com que cadascun ha vist uns altres dies i unes altres variables, <b>els errors d'uns els
+    compensen els altres</b>.</p>
+  <p class="muted" style="margin-top:12px">Com en un concurs d'endevinar quants caramels hi ha en un pot:
+    la mitjana de tota la classe s'acosta més que gairebé qualsevol resposta individual.</p>
+  </div>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">3 &middot; Bosc contra arbre &middot; NB 5.3</div>
+  <h2>Arbres fluixos, bosc fort</h2>
+  <div class="body">
+  <div class="big">
+    <div><div class="v">0,66</div><div class="l">AUC mitjana de cada arbre del bosc, sol (de 0,58 a 0,72)</div></div>
+    <div class="hi"><div class="v">0,78</div><div class="l">AUC del bosc de 300 arbres, tots junts</div></div>
+  </div>
+  <div class="two" style="align-items:flex-start; gap:50px">
+    <div style="flex:0 0 6.2in">
+      <table class="cmp" style="font-size:17px">
+        <tr><th>Model, plourà demà?</th><th>AUC de validació</th></tr>
+        <tr><td class="name">Arbre sense límit</td><td>0,59</td></tr>
+        <tr><td class="name">Millor arbre (max_depth=6)</td><td>0,70</td></tr>
+        <tr><td class="name">Regressió logística</td><td>0,75</td></tr>
+        <tr><td class="name" style="color:#1C7293">Random forest</td><td class="name" style="color:#1C7293">0,78</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="formula small" style="font-size:18px; padding:18px 22px">RandomForestClassifier(<br>&nbsp;&nbsp;n_estimators=<span class="q">300</span>,<br>&nbsp;&nbsp;min_samples_leaf=<span class="q">10</span>)</div>
+      <p style="font-size:18px; margin-top:12px">La recepta és la mateixa: només canvia el model. El preu
+        és que <b>el bosc ja no es pot llegir</b>: 300 arbres d'unes 80 fulles cadascun no caben
+        en cap paper.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="eyebrow">3 &middot; Quants arbres? &middot; NB 5.3</div>
+  <h2>Més arbres no sobreajusten: només costen temps</h2>
+  <div class="body">
+  <div class="two" style="gap:50px">
+    <div style="flex:0 0 6.1in"><div class="chartbox"><svg viewBox="0 0 560 300" width="100%" role="img" aria-label="AUC de validació del bosc segons el nombre d'arbres"><line x1="58" y1="256.0" x2="546" y2="256.0" stroke="#DDE4EE"/><text x="50" y="260.0" text-anchor="end" font-size="13" fill="#7C8AA0">0,65</text><line x1="58" y1="177.3" x2="546" y2="177.3" stroke="#DDE4EE"/><text x="50" y="181.3" text-anchor="end" font-size="13" fill="#7C8AA0">0,70</text><line x1="58" y1="98.7" x2="546" y2="98.7" stroke="#DDE4EE"/><text x="50" y="102.7" text-anchor="end" font-size="13" fill="#7C8AA0">0,75</text><line x1="58" y1="20.0" x2="546" y2="20.0" stroke="#DDE4EE"/><text x="50" y="24.0" text-anchor="end" font-size="13" fill="#7C8AA0">0,80</text><line x1="58" y1="256" x2="546" y2="256" stroke="#B9C4D4" stroke-width="1.5"/><text x="72.0" y="274" text-anchor="middle" font-size="13" fill="#7C8AA0">1</text><text x="191.1" y="274" text-anchor="middle" font-size="13" fill="#7C8AA0">5</text><text x="242.4" y="274" text-anchor="middle" font-size="13" fill="#7C8AA0">10</text><text x="361.6" y="274" text-anchor="middle" font-size="13" fill="#7C8AA0">50</text><text x="412.9" y="274" text-anchor="middle" font-size="13" fill="#7C8AA0">100</text><text x="532.0" y="274" text-anchor="middle" font-size="13" fill="#7C8AA0">500</text><text x="302.0" y="296" text-anchor="middle" font-size="13" fill="#5C6B85">Nombre d'arbres (n_estimators)</text><text x="14" y="138.0" text-anchor="middle" font-size="13" fill="#5C6B85" transform="rotate(-90 14 138.0)">AUC de validació</text><line x1="58" y1="101.8" x2="546" y2="101.8" stroke="#C9700F" stroke-width="1.6" stroke-dasharray="6 4"/><text x="542" y="119.8" text-anchor="end" font-size="13" fill="#C9700F">regressió logística (0,75)</text><polyline points="72.0,209.0 153.3,188.8 191.1,170.6 242.4,104.4 293.7,65.1 361.6,59.4 412.9,50.8 464.2,47.7 494.2,48.1 532.0,49.3" fill="none" stroke="#1C7293" stroke-width="2.6"/><circle cx="72.0" cy="209.0" r="3.4" fill="#1C7293"/><circle cx="153.3" cy="188.8" r="3.4" fill="#1C7293"/><circle cx="191.1" cy="170.6" r="3.4" fill="#1C7293"/><circle cx="242.4" cy="104.4" r="3.4" fill="#1C7293"/><circle cx="293.7" cy="65.1" r="3.4" fill="#1C7293"/><circle cx="361.6" cy="59.4" r="3.4" fill="#1C7293"/><circle cx="412.9" cy="50.8" r="3.4" fill="#1C7293"/><circle cx="464.2" cy="47.7" r="3.4" fill="#1C7293"/><circle cx="494.2" cy="48.1" r="3.4" fill="#1C7293"/><circle cx="532.0" cy="49.3" r="3.4" fill="#1C7293"/><text x="72.0" y="229.0" font-size="13" fill="#1C7293">1 arbre</text></svg></div></div>
+    <div>
+      <p>Amb un sol arbre, el bosc no és res més que un arbre: AUC de 0,68. Amb 10, ja
+        s'acosta a la logística (0,75), i amb 20 ja la supera (0,77). A partir de 100
+        arbres, la corba ja no es mou.</p>
+      <p style="margin-top:14px">Al contrari que la profunditat, <b>afegir arbres no fa mal</b>: cada
+        arbre nou suma un vot més a la mitjana. Només fa el bosc més lent d'entrenar i de fer servir.</p>
+      <p class="muted" style="margin-top:14px; font-size:16px">Entre 100 i 300 arbres sol ser prou.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">4 &middot; Importància de les variables &middot; NB 5.3</div>
+  <h2>Quines mesures fa servir el bosc?</h2>
+  <div class="body">
+  <div class="two" style="gap:50px">
+    <div style="flex:0 0 6.1in"><div class="chartbox"><svg viewBox="0 0 560 330" width="100%" role="img" aria-label="Importància de cada mesura al bosc i correlació de Spearman amb la pluja de l'endemà"><rect x="110" y="6" width="12" height="12" rx="2" fill="#1C7293"/><text x="128" y="17" font-size="13" fill="#5C6B85">importància al bosc</text><rect x="300" y="6" width="12" height="12" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="318" y="17" font-size="13" fill="#5C6B85">|correlació de Spearman|</text><text x="100" y="49" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">prec</text><rect x="110" y="35" width="258.5" height="11" rx="2" fill="#1C7293"/><text x="374.5" y="45" font-size="12" font-weight="700" fill="#1C7293">0,19</text><rect x="110" y="48" width="385.4" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="501.4" y="58" font-size="12" fill="#A65E0D">+0,29</text><text x="100" y="80" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">presMin</text><rect x="110" y="66" width="190.9" height="11" rx="2" fill="#1C7293"/><text x="306.9" y="76" font-size="12" font-weight="700" fill="#1C7293">0,14</text><rect x="110" y="79" width="289.1" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="405.1" y="89" font-size="12" fill="#A65E0D">−0,22</text><text x="100" y="111" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">sol</text><rect x="110" y="97" width="179.5" height="11" rx="2" fill="#1C7293"/><text x="295.5" y="107" font-size="12" font-weight="700" fill="#1C7293">0,13</text><rect x="110" y="110" width="318.6" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="434.6" y="120" font-size="12" fill="#A65E0D">−0,24</text><text x="100" y="142" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">presMax</text><rect x="110" y="128" width="171.5" height="11" rx="2" fill="#1C7293"/><text x="287.5" y="138" font-size="12" font-weight="700" fill="#1C7293">0,13</text><rect x="110" y="141" width="244.1" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="360.1" y="151" font-size="12" fill="#A65E0D">−0,18</text><text x="100" y="173" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">tmax</text><rect x="110" y="159" width="136.0" height="11" rx="2" fill="#1C7293"/><text x="252.0" y="169" font-size="12" font-weight="700" fill="#1C7293">0,10</text><rect x="110" y="172" width="239.2" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="355.2" y="182" font-size="12" fill="#A65E0D">−0,18</text><text x="100" y="204" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">tmin</text><rect x="110" y="190" width="131.4" height="11" rx="2" fill="#1C7293"/><text x="247.4" y="200" font-size="12" font-weight="700" fill="#1C7293">0,10</text><rect x="110" y="203" width="134.4" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="250.4" y="213" font-size="12" fill="#A65E0D">−0,10</text><text x="100" y="235" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">tmed</text><rect x="110" y="221" width="114.2" height="11" rx="2" fill="#1C7293"/><text x="230.2" y="231" font-size="12" font-weight="700" fill="#1C7293">0,09</text><rect x="110" y="234" width="189.7" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="305.7" y="244" font-size="12" fill="#A65E0D">−0,14</text><text x="100" y="266" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">velmedia</text><rect x="110" y="252" width="79.8" height="11" rx="2" fill="#1C7293"/><text x="195.8" y="262" font-size="12" font-weight="700" fill="#1C7293">0,06</text><rect x="110" y="265" width="19.2" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="135.2" y="275" font-size="12" fill="#A65E0D">+0,01</text><text x="100" y="297" text-anchor="end" font-size="14" font-family="Courier New, monospace" font-weight="700" fill="#17233D">racha</text><rect x="110" y="283" width="71.5" height="11" rx="2" fill="#1C7293"/><text x="187.5" y="293" font-size="12" font-weight="700" fill="#1C7293">0,05</text><rect x="110" y="296" width="116.1" height="11" rx="2" fill="#C9700F" fill-opacity="0.75"/><text x="232.1" y="306" font-size="12" fill="#A65E0D">+0,09</text></svg></div></div>
+    <div>
+      <p><span class="chip" style="margin:0">feature_importances_</span> diu quant ha ajudat cada
+        variable a deixar les caixes menys barrejades, sumat per tots els arbres. Totes juntes
+        sumen 1.</p>
+      <p style="margin-top:14px">La primera és la pluja d'avui, i després la pressió i el sol. Les
+        quatre primeres, <b>prec</b>, <b>presMin</b>, <b>sol</b>, <b>presMax</b>, són també les quatre amb més correlació de Spearman, la de la UT3.</p>
+      <p style="margin-top:14px">Les dues mesures del vent són les que menys fa servir.</p>
+    </div>
+  </div>
+  </div>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="eyebrow">4 &middot; Importància i correlació &middot; UT3</div>
+  <h2>S'assemblen, però no responen la mateixa pregunta</h2>
+  <div class="body">
+  <table class="cmp">
+    <tr><th></th><th>Correlació (UT3)</th><th>Importància (UT5)</th></tr>
+    <tr><td class="name">Què mira</td><td>Cada variable sola contra la resposta</td><td>Totes juntes, dins del model</td></tr>
+    <tr><td class="name">Signe</td><td>Sí: com més sol avui, menys pluja demà (−0,24)</td><td>No: només diu quant ajuda</td></tr>
+    <tr><td class="name">Relacions no lineals</td><td>Spearman sí, Pearson no: la pluja d'avui fa 0,29 amb Spearman i 0,21 amb Pearson</td><td>Sí: per a l'arbre, la pluja d'avui és la primera</td></tr>
+    <tr><td class="name">Variables repetides</td><td>Totes dues surten altes</td><td>Es reparteixen la importància</td></tr>
+  </table>
+  <p style="margin-top:22px">Quan les dues coincideixen, ens refiem més de la conclusió. Quan no, cal
+    entendre per què. I cap de les dues no diu <b>causa</b>: la pressió baixa no fa ploure, només
+    arriba abans que la pluja.</p>
+  </div>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="eyebrow">5 &middot; Gradient boosting &middot; NB 5.3</div>
+  <h2>Una altra manera d'ajuntar arbres: en fila</h2>
+  <div class="body">
+  <div class="cards">
+    <div class="card hi"><div class="tag">RandomForestClassifier</div><h3>Arbres en paral·lel</h3>
+      <div class="sub">AUC de validació 0,78</div>
+      <p>Cada arbre creix pel seu compte i, al final, voten. Funciona bé sense ajustar gairebé res,
+        i costa molt que sobreajusti.</p>
+      <div class="q">Un jurat on tothom vota alhora.</div></div>
+    <div class="card"><div class="tag">HistGradientBoostingClassifier</div><h3>Arbres en fila</h3>
+      <div class="sub">AUC de validació 0,74 sense ajustar &middot; 0,76 ajustant-ne dos paràmetres</div>
+      <p>Cada arbre nou intenta corregir els errors dels anteriors. Sol ser el més precís amb
+        taules de dades, però s'ha d'ajustar: sense tocar res, aquí fa una AUC d'entrenament de 1,00:
+        memoritza.</p>
+      <div class="q">Un alumne que repassa només el que va fallar a l'últim examen.</div></div>
+  </div>
+  <p class="muted" style="margin-top:22px">Al NB 5.3, repte opcional: el boosting contra el bosc. Com
+    s'ajusta amb mètode, a la UT7.</p>
+  </div>
+  <div class="num">14</div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="eyebrow">Interpretable o precís?</div>
+  <h2>El millor model depèn de qui l'ha de fer servir</h2>
+  <div class="body">
+  <table class="cmp">
+    <tr><th>Model</th><th>AUC</th><th>Com s'explica</th><th>Per a qui</th></tr>
+    <tr><td class="name">Arbre de dues preguntes</td><td>0,68</td><td>Amb una frase</td><td>La presentadora del temps, que ha de dir per què avisa</td></tr>
+    <tr><td class="name">Regressió logística</td><td>0,75</td><td>Amb el signe dels coeficients</td><td>Qui vol un model senzill i ràpid</td></tr>
+    <tr><td class="name">Random forest</td><td class="name" style="color:#1C7293">0,78</td><td>Només amb la importància de les variables</td><td>Una app que només envia l'avís</td></tr>
+  </table>
+  <div class="quote" style="margin-top:26px">Un model que s'entén també ens diu <span class="amber">quan
+    no ha après res</span>.</div>
+  </div>
+  <div class="num">15</div>
+</section>
+
+<!-- 16 -->
+<section class="slide dark">
+  <div class="eyebrow">Per endur-se'n</div>
+  <h2 style="color:#fff">Abans d'obrir el NB 5.1</h2>
+  <ol class="keys">
+    <li>Un arbre decideix amb <b>preguntes successives</b>, d'una variable cada vegada: es pot dibuixar,
+      llegir i aplicar amb un paper. No cal escalar.</li>
+    <li>La seva frontera és feta d'<b>escales</b>, i tanca cantonades que una recta no tanca.</li>
+    <li>Si el deixem preguntar fins al final, <b class="amber">memoritza</b>. Es frena amb
+      <b>max_depth</b> i <b>min_samples_leaf</b>, mirant la validació.</li>
+    <li>Un <b>random forest</b> fa la mitjana de centenars d'arbres diferents: encerta més i s'entén
+      menys. Més arbres no sobreajusten.</li>
+    <li>La <b>importància</b> diu què fa servir el model. Es contrasta amb la correlació, i no és causa.</li>
+  </ol>
+  <div class="num">16</div>
+</section>
+
+</body></html>
