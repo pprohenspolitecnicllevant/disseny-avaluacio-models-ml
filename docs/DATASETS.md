@@ -105,6 +105,27 @@ per validar**.
   dos no avisa mai; amb `class_weight="balanced"`, el recall puja al 45,8% amb una
   precisió del 5,1%.
 
+### Ús a la UT5
+
+- **NB 5.1: pingüins i AEMET**, sense cap fitxer nou. Carrega `penguins.csv` de la UT1
+  i `pluja_palma.csv` del NB 4.3, amb la mateixa partició estratificada de la UT4
+  (`test_size=0.25`, `random_state=42`).
+- **Pingüins, per llegir l'arbre.** Amb les quatre mesures i `max_depth=2`, l'arbre
+  encerta el 98,8% (referència 44,2%) i es llegeix com un protocol de tres passos:
+  aleta, i després llargada o alçada del bec. La massa no hi surt. L'únic error és un
+  Chinstrap que falla el llindar del bec per 0,15 mm.
+- **La cantonada dels Chinstrap.** Amb les dues mesures del bec i la partició del NB 4.1,
+  l'arbre de profunditat 2 fa un 90,7% contra el 86,0% de la logística, perquè dos talls
+  tanquen la cantonada que una recta no tanca. Sense límit, 15 fulles i 100% a
+  l'entrenament, però el mateix 95,3% que la profunditat 4 a la prova: amb els pingüins
+  el sobreajust es veu a la frontera, no al número.
+- **La pluja, per a la tria entre interpretable i precís.** L'arbre de profunditat 2 no
+  diu mai «plou» (87,0%, recall 0%). Amb `class_weight="balanced"` la regla és «demà
+  plou si avui ha plogut i la pressió no és alta»: recall 40,2% i precisió 32,1%, gairebé
+  el mateix que el refrany «si avui plou, demà també» (40,2% i 30,7%). La logística
+  `balanced` fa 59,8% i 29,2%. Per al NB 5.2: l'arbre sense límit fa un 100% a
+  l'entrenament i un 81,2% a la prova, per sota de la referència.
+
 ### Secundari (UT3 i UT8) — Directori d'empreses amb activitat econòmica (IBESTAT)
 
 Desenes de milers de registres reals amb sector CNAE, municipi, tram
