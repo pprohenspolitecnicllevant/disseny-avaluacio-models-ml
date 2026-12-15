@@ -123,18 +123,20 @@ per validar**.
   diu mai «plou» (87,0%, recall 0%). Amb `class_weight="balanced"` la regla és «demà
   plou si avui ha plogut i la pressió no és alta»: recall 40,2% i precisió 32,1%, gairebé
   el mateix que el refrany «si avui plou, demà també» (40,2% i 30,7%). La logística
-  `balanced` fa 59,8% i 29,2%. Per al NB 5.2: l'arbre sense límit fa un 100% a
-  l'entrenament i un 81,2% a la prova, per sota de la referència.
-- **Xifres que ja fixa el deck** (`UT5_arbres_random_forest.html`) per al NB 5.2 i el
-  NB 5.3, totes amb la pluja de Palma, la mateixa partició i l'AUC com a mètrica. NB 5.2:
-  l'AUC de validació de l'arbre puja fins a 0,70 a `max_depth` 5-6 i cau a 0,59 sense
-  límit (320 fulles, AUC d'entrenament 1,00); amb `min_samples_leaf=100`, 19 fulles i
-  0,74. NB 5.3: `RandomForestClassifier(n_estimators=300, min_samples_leaf=10,
-  random_state=42)` fa 0,78, contra 0,66 de mitjana per a cada arbre sol i 0,75 de la
-  logística. La corba de `n_estimators` s'aplana a partir de 100. La importància posa
-  `prec`, `presMin`, `sol` i `presMax` al davant, les mateixes quatre que la correlació
-  de Spearman (`prec` fa 0,29 amb Spearman i 0,21 amb Pearson). `HistGradientBoosting`
-  fa 0,74 sense ajustar i 0,76 amb `learning_rate=0.05, max_depth=3`.
+  `balanced` fa 59,8% i 29,2%.
+- **NB 5.2: random forest i gradient boosting**, només amb `pluja_palma.csv` i la mateixa
+  partició, amb l'AUC com a mètrica. La logística fa 0,77 a l'entrenament i 0,75 a la prova.
+  L'arbre sense límit fa 320 fulles i 1,00 contra 0,59 (81,2% d'encerts, per sota de la
+  referència); amb `min_samples_leaf=10`, 116 fulles i 0,63; el millor fre és
+  `min_samples_leaf=100`, 19 fulles i 0,74, encara per sota de la logística. El deck hi
+  afegeix la corba de `max_depth`, que toca sostre a 0,70 amb profunditat 5-6.
+  `RandomForestClassifier(n_estimators=300, min_samples_leaf=10, random_state=42)` fa 0,93 i
+  0,78, contra 0,66 de mitjana (de 0,58 a 0,72) per a cada arbre sol, que té unes 80
+  fulles. La corba de `n_estimators` s'aplana a partir de 100. La importància posa `prec`,
+  `presMin`, `sol` i `presMax` al davant, les mateixes quatre que la correlació de Spearman
+  calculada amb l'entrenament (`prec` fa 0,29 amb Spearman i 0,21 amb Pearson).
+  `HistGradientBoosting` fa 1,00 i 0,74 sense ajustar, i 0,86 i 0,76 amb
+  `learning_rate=0.05, max_depth=3`.
 
 ### Secundari (UT3 i UT8) — Directori d'empreses amb activitat econòmica (IBESTAT)
 

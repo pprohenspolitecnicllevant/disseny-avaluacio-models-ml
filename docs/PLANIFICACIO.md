@@ -15,6 +15,9 @@
 > Actualitzat el 2026-11-29: el NB 4.3 i el NB 4.4 es fusionen en un sol NB 4.3 d'una sessió de 3 h.
 > Actualitzat el 2026-11-30: la UT4 passa de 18 h a 15 h i les 3 h alliberades queden com a sessió
 > de reserva de la 1a avaluació.
+> Actualitzat el 2026-12-15: la UT5 es queda en dos notebooks (el NB 5.2 i el NB 5.3 es fusionen) i
+> passa de 18 h a 6 h. Les 12 h alliberades s'afegeixen a la reserva de la 1a avaluació, que passa a
+> 15 h; la consolidació de la UT5 es farà juntament amb la de la UT4.
 > Actualitzat el 2026-11-03: la UT10 afegeix un pas breu de desar i recarregar el model.
 
 ## 1. Dades del mòdul
@@ -110,9 +113,9 @@ Aplicables a totes les files:
 | 2 | Regressió lineal i polinòmica | 1a | 18 |
 | 3 | Correlacions i preparació de variables | 1a | 15 |
 | 4 | Classificació: regressió logística i k-NN. Mètriques | 1a | 15 |
-| 5 | Arbres de decisió i mètodes d'ensemble. Random Forests | 1a | 18 |
+| 5 | Arbres de decisió i mètodes d'ensemble. Random Forests | 1a | 6 |
 | 6 | Màquines de suport vectorial (SVM) | 1a | 12 |
-| — | Sessió de reserva | 1a | 3 |
+| — | Sessions de reserva | 1a | 15 |
 | 7 | Validació creuada, ajust d'hiperparàmetres i robustesa | 2a | 18 |
 | 8 | Aprenentatge no supervisat: k-means i mixtures gaussianes | 2a | 15 |
 | 9 | Reducció de la dimensió i representació gràfica | 2a | 15 |
@@ -120,10 +123,10 @@ Aplicables a totes les files:
 | 11 | FEMPO | 3a | 55 |
 | | **Total** | | **220** |
 
-Lectives: 165 h (162 h de les UT1-UT10 i 3 h de reserva). FEMPO: 55 h.
+Lectives: 165 h (150 h de les UT1-UT10 i 15 h de reserva). FEMPO: 55 h.
 
-La **sessió de reserva** no té contingut propi: absorbeix els retards de la 1a avaluació o
-serveix per reforçar la unitat que més ho necessiti abans de l'examen.
+Les **sessions de reserva** no tenen contingut propi: absorbeixen els retards de la 1a
+avaluació o serveixen per reforçar les unitats que més ho necessitin abans de l'examen.
 
 ## 6. Fils que travessen tot el mòdul
 
@@ -399,7 +402,7 @@ complementàries i les observacions, tal com són al full.
 ---
 
 ### UT5 — Arbres de decisió i mètodes d'ensemble. Random Forests
-**Aval.** 1a · **Hores.** 18 · **Competència.** Entrenar i avaluar Arbres de decisió i mètodes d'ensemble, com els Random Forests i veure'n les seves mètriques.
+**Aval.** 1a · **Hores.** 6 · **Competència.** Entrenar i avaluar Arbres de decisió i mètodes d'ensemble, com els Random Forests i veure'n les seves mètriques.
 
 **Continguts**
 
@@ -412,9 +415,8 @@ complementàries i les observacions, tal com són al full.
 **Activitats d'aula**
 
 - **NB 5.1.** Arbre entrenat i dibuixat, llegit en veu alta pel grup.
-- **NB 5.2.** Efecte de la profunditat màxima sobre entrenament i validació.
-- **NB 5.3.** Random forest contra arbre únic sobre el mateix conjunt.
-- Exercici: comparar la importància de variables amb la matriu de correlació de la UT3 i explicar les diferències.
+- **NB 5.2.** Random forest i gradient boosting amb la pluja de Palma. Comença breument amb l'arbre que memoritza (AUC d'entrenament i de prova) i el fre de `min_samples_leaf`; després, random forest contra arbre únic, nombre d'arbres, importància de les variables i gradient boosting.
+- Exercici: comparar la importància de variables amb la correlació de la UT3 i explicar les diferències (NB 5.2).
 
 **Criteris d'avaluació**
 
@@ -427,10 +429,13 @@ complementàries i les observacions, tal com són al full.
 
 **Activitats complementàries**
 
-- Repte opcional: `HistGradientBoosting` contra el random forest.
+- Repte: superar el random forest amb `HistGradientBoosting` (NB 5.2).
 
 **Observacions**
 
+- Dades: pingüins i AEMET al NB 5.1; AEMET (`pluja_palma.csv`, la partició de la UT4) al NB 5.2.
+- El NB 5.2 i el NB 5.3 previstos inicialment es fusionen en un sol NB 5.2, centrat en el random forest i el gradient boosting.
+- Format: dos notebooks d'una sessió cadascun: 6 h (abans 18). Les 12 h alliberades passen a la reserva de la 1a avaluació, i la consolidació de la UT5 es fa juntament amb la de la UT4.
 - La importància de variables es contrasta amb les correlacions de la UT3.
 - El gradient boosting només com a idea general, sense matemàtiques.
 - Transversals: CPe1.
