@@ -415,7 +415,7 @@ complementàries i les observacions, tal com són al full.
 **Activitats d'aula**
 
 - **NB 5.1.** Arbre entrenat i dibuixat, llegit en veu alta pel grup.
-- **NB 5.2.** Random forest i gradient boosting amb la pluja de Palma. Comença breument amb l'arbre que memoritza (AUC d'entrenament i de prova) i el fre de `min_samples_leaf`; després, random forest contra arbre únic, nombre d'arbres, importància de les variables i gradient boosting.
+- **NB 5.2.** Random forest i gradient boosting amb la pluja de Palma. Comença breument amb l'arbre que memoritza (AUC d'entrenament i de prova) i el fre de `min_samples_leaf`; després, random forest contra arbre únic, nombre d'arbres, importància de les variables i gradient boosting. Acaba a l'empresa: per què són els primers models que es proven amb dades en taula (regressió, classificació i ordenació) i un encàrrec real, predir les cancel·lacions d'un hotel de platja i explicar-ne el valor al director.
 - Exercici: comparar la importància de variables amb la correlació de la UT3 i explicar les diferències (NB 5.2).
 
 **Criteris d'avaluació**
@@ -429,11 +429,12 @@ complementàries i les observacions, tal com són al full.
 
 **Activitats complementàries**
 
-- Repte: superar el random forest amb `HistGradientBoosting` (NB 5.2).
+- Missatge al director de l'hotel: què pot fer el model i quina acció proposa, sense paraules tècniques (NB 5.2).
 
 **Observacions**
 
-- Dades: pingüins i AEMET al NB 5.1; AEMET (`pluja_palma.csv`, la partició de la UT4) al NB 5.2.
+- Dades: pingüins i AEMET al NB 5.1; AEMET (`pluja_palma.csv`, la partició de la UT4) i reserves reals d'un hotel de platja (`reserves_hotel.csv`, CC BY 4.0) al NB 5.2.
+- Des de la UT5, els exercicis s'orienten a casos d'empresa de la zona, amb empreses inventades: l'alumnat farà pràctiques i ha de saber treure valor de les dades d'una empresa.
 - El NB 5.2 i el NB 5.3 previstos inicialment es fusionen en un sol NB 5.2, centrat en el random forest i el gradient boosting.
 - Format: dos notebooks d'una sessió cadascun: 6 h (abans 18). Les 12 h alliberades passen a la reserva de la 1a avaluació, i la consolidació de la UT5 es fa juntament amb la de la UT4.
 - La importància de variables es contrasta amb les correlacions de la UT3.

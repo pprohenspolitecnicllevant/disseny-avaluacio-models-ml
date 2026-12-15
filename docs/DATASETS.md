@@ -433,3 +433,38 @@ calibra amb el solucionari: només numèriques 202 €; amb les categòriques, 1
 (bronze < 140); amb el logaritme de la distància, 125 € (plata < 127); amb els metres
 multiplicats pel one-hot, 105 € (or < 110). El generador, `generar_lloguers.py`, és
 al repositori de solucions, a la mateixa ruta, perquè conté la fórmula.
+
+## Reserves d'hotel (cas d'empresa del NB 5.2)
+
+`UT05-Arbres_decisio_random_forest/hotel/reserves_hotel.csv` són **dades reals**: el conjunt
+*Hotel booking demand* d'Antonio, Almeida i Nunes (2019), *Data in Brief* 22, 41-49,
+<https://doi.org/10.1016/j.dib.2018.11.126>, amb llicència **CC BY 4.0**. Ens quedem amb
+l'hotel de platja de l'Algarve (el «Resort Hotel» del fitxer): 40.046 reserves amb arribada
+entre juliol de 2015 i agost de 2017, de les quals se'n cancel·la el 27,8%. Al notebook les
+presentem com a reserves d'**Hotels Cala Llevant**, una cadena inventada de Mallorca, i diem
+d'on surten de debò.
+
+És el primer cas d'empresa del curs: s'hi fa servir perquè el sector turístic és el més gran
+de la zona i perquè les cancel·lacions són un problema de classificació que un hotel
+entén de seguida.
+
+`preparar_reserves_hotel.py`, a la mateixa carpeta, el genera a partir de la còpia de
+TidyTuesday de `hotels.csv`. Tradueix les columnes al català, en converteix tres de
+categòriques a 0/1 i **en treu les que filtren la resposta**: l'estat final de la reserva, el
+país (els autors avisen que sovint no es corregeix fins al check-in, i les cancel·lades surten
+gairebé sempre com a Portugal: 42% de cancel·lacions contra el 13% de la Gran Bretanya), les
+places d'aparcament (cap reserva amb aparcament no es cancel·la: es demanen en arribar),
+l'habitació assignada, els canvis de la reserva i els dies en llista d'espera.
+
+Xifres del NB 5.2, amb la partició estratificada habitual (`test_size=0.25`,
+`random_state=42`, 10.012 reserves de prova) i l'AUC de prova: regressió logística 0,79; arbre
+amb `min_samples_leaf=100` 0,82; random forest de 300 arbres amb `min_samples_leaf=10` 0,85 i
+sense fre 0,88 (AUC d'entrenament 1,00); `HistGradientBoostingClassifier` sense ajustar 0,85.
+Al contrari que amb la pluja, aquí el bosc va millor sense frenar. Importància del bosc sense
+fre: antelació, preu per nit i mes. `amb_diposit` és la sorpresa que es fa preguntar al
+director: amb dipòsit es cancel·la el 90% de les reserves, i sense, el 25%. De les 1.000
+reserves de prova amb més risc, se'n cancel·la el 96,2% segons el bosc, el 92,5% segons el
+boosting i el 86,0% segons la logística.
+
+La partició és a l'atzar per coherència amb la resta del NB 5.2. A l'empresa es faria per
+dates (entrenar amb el passat, provar amb el futur), i això queda per a la UT7.

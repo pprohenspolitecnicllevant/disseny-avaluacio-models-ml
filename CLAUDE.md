@@ -21,6 +21,9 @@ Abans de tocar res, llegeix:
 - **L'enfocament és pràctic**: construir i avaluar models, no derivar fórmules.
 - Els notebooks s'executen a **Colab** i carreguen les dades **per URL raw de
   GitHub**, mai amb fitxers locals.
+- **Des de la UT5, els exercicis són casos d'empresa realistes** dels sectors de la zona,
+  amb empreses inventades: l'alumnat farà pràctiques i ha de saber treure valor de les dades
+  d'una empresa. Vegeu «Casos d'empresa» a `docs/CONVENCIONS.md`.
 - **Cada cel·la de codi porta la seva cel·la d'explicació.** Els notebooks fan de
   guió de classe, així que la càrrega de markdown és alta a propòsit.
 - Si canvies la planificació, **actualitza també el full de càlcul** — la font de

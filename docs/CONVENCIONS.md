@@ -88,3 +88,18 @@ Conseqüències pràctiques:
   una funció llarga de dibuix o de filtratge, va feta i l'alumnat només la fa
   servir; si les dades s'han de filtrar molt, es prepara un CSV a part.
 - **Dades mesurades, no imputades.** Vegeu [DATASETS.md](DATASETS.md).
+- **Casos d'empresa (des de la UT5).** L'alumnat farà les pràctiques (FEMPO) en empreses de
+  la zona i hi ha de demostrar que sap treure valor de les seves dades. Per això els
+  exercicis s'orienten a encàrrecs realistes que una empresa podria fer-li, dels sectors forts
+  de la comarca: turisme i hostaleria, TI i telecomunicacions, construcció, i serveis
+  administratius, econòmics i fiscals.
+  - Les **empreses són inventades** (Picaporta, Ca Nostra Lloguers, Hotels Cala Llevant). No
+    s'atribueixen dades ni casos a cap empresa real; les reals, si de cas, es comenten de
+    paraula a classe. Les dades són reals d'un altre lloc, amb llicència i dient-ne l'origen,
+    o simulades, i el notebook ho diu.
+  - Cada cas acaba en el **valor per a l'empresa**: una xifra que el client entengui (de les
+    1.000 reserves amb més risc, quantes es cancel·len) i un missatge sense paraules tècniques
+    amb una acció concreta.
+  - Amb dades en taula, el random forest i el gradient boosting són **el primer que es prova**,
+    tant per classificar com per predir un número, i el material ho diu així.
+  - Els exemples lúdics continuen tenint lloc on no hi ha un cas d'empresa natural.

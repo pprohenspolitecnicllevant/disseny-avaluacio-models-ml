@@ -36,7 +36,7 @@ repositori.
 | NB 4.2 — k-NN: digues-me amb qui vas *(pingüins)* | [obrir](https://colab.research.google.com/github/pprohenspolitecnicllevant/disseny-avaluacio-models-ml/blob/main/UT04-Classificacio_logistica_knn/penguins/NB_4_2_knn.ipynb) |
 | NB 4.3 — Demà plourà? Mesurar els errors d'un classificador *(AEMET)* | [obrir](https://colab.research.google.com/github/pprohenspolitecnicllevant/disseny-avaluacio-models-ml/blob/main/UT04-Classificacio_logistica_knn/aemet/NB_4_3_metriques.ipynb) |
 | NB 5.1 — L'arbre de decisió: un model que es pot llegir *(pingüins i AEMET)* | [obrir](https://colab.research.google.com/github/pprohenspolitecnicllevant/disseny-avaluacio-models-ml/blob/main/UT05-Arbres_decisio_random_forest/penguins/NB_5_1_arbre_de_decisio.ipynb) |
-| NB 5.2 — Random forest i gradient boosting *(AEMET)* | [obrir](https://colab.research.google.com/github/pprohenspolitecnicllevant/disseny-avaluacio-models-ml/blob/main/UT05-Arbres_decisio_random_forest/aemet/NB_5_2_random_forest_boosting.ipynb) |
+| NB 5.2 — Random forest i gradient boosting *(AEMET i reserves d'hotel)* | [obrir](https://colab.research.google.com/github/pprohenspolitecnicllevant/disseny-avaluacio-models-ml/blob/main/UT05-Arbres_decisio_random_forest/aemet/NB_5_2_random_forest_boosting.ipynb) |
 
 Cada cel·la de codi va acompanyada de la seva explicació: els notebooks fan de
 guió de classe, no només d'exercici.
@@ -99,7 +99,7 @@ i quins es van descartar és a [docs/DATASETS.md](docs/DATASETS.md).
 | 2 | [Regressió lineal i polinòmica](UT02-Regressio_lineal_polinomica) | 1a | 18 | NB 2.1, 2.2 i 2.3; el 2.2 i el 2.3, també amb California Housing; el 2.3, també amb la demanda elèctrica; exercicis de consolidació UT1-UT2 |
 | 3 | [Correlacions i preparació de variables](UT03-Correlacions_preparacio_variables) | 1a | 15 | NB 3.1 i 3.2 amb California Housing, NB 3.3 amb el directori d'empreses de l'IBESTAT; exercicis de consolidació UT3 |
 | 4 | [Classificació: regressió logística i k-NN. Mètriques](UT04-Classificacio_logistica_knn) | 1a | 15 | NB 4.1 i 4.2 amb pingüins, NB 4.3 amb AEMET; diapositives; falta la consolidació |
-| 5 | [Arbres de decisió i mètodes d'ensemble](UT05-Arbres_decisio_random_forest) | 1a | 6 | NB 5.1 amb pingüins i AEMET, NB 5.2 amb AEMET; diapositives; la consolidació, amb la de la UT4 |
+| 5 | [Arbres de decisió i mètodes d'ensemble](UT05-Arbres_decisio_random_forest) | 1a | 6 | NB 5.1 amb pingüins i AEMET, NB 5.2 amb AEMET i les reserves d'un hotel; diapositives; la consolidació, amb la de la UT4 |
 | 6 | Màquines de suport vectorial (SVM) | 1a | 12 | pendent |
 | — | Sessions de reserva | 1a | 15 | per als retards de la 1a avaluació |
 | 7 | Validació creuada, ajust d'hiperparàmetres i robustesa | 2a | 18 | pendent |
